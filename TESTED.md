@@ -2,9 +2,10 @@
 
 Written by `tools/tested.mjs` from a run of `tools/render.mjs`; never edited by hand.
 
-- **Koha:** 26.05.02.002
-- **Date:** 2026-11-25
+- **Koha:** 26.11.00.000
+- **Date:** 2026-12-21
 - **Result:** 159 of 159 checks passed
+- **Koha bug [44595](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44595):** in 9 checks (ODUE, ODUE2, ODUE3, restricted) this Koha leaves out a line it printed before. The rest of the message was checked.
 
 Each check saves the template as the notice in a running Koha, makes the real event happen with Koha's own code, reads
 the message Koha made and rolls everything back.

@@ -1,9 +1,9 @@
-koha-notice-templates ed9fb73 · ed9fb732b2695049c8fe485b7484e532b2b09f19
-Run on 2026-11-25T13:57:57Z, Linux 7.0.0-43-generic, node v24.4.1
+koha-notice-templates v1.0.0-2-gdbf759f-dirty · dbf759f04ef79b1ca81f72df6504bbf312511c10
+Run on 2026-12-21T07:01:50Z, Linux 7.0.0-44-generic, node v24.4.1
 
 == Unit tests
-ℹ tests 56
-ℹ pass 56
+ℹ tests 58
+ℹ pass 58
 ℹ fail 0
 
 == Layout
@@ -112,8 +112,11 @@ ok   ODUE email.txt.tt (fine)
 ok   ODUE print.html.tt (fine)
 ok   ODUE sms.txt.tt (fine)
 ok   ODUE email.html.tt (restricted)
+       known Koha bug 44595: expected "account is restricted at the moment" in the output
 ok   ODUE email.txt.tt (restricted)
+       known Koha bug 44595: expected "account is restricted at the moment" in the output
 ok   ODUE print.html.tt (restricted)
+       known Koha bug 44595: expected "account is restricted at the moment" in the output
 ok   ODUE sms.txt.tt (restricted)
 ok   ODUE email.html.tt (many)
 ok   ODUE email.txt.tt (many)
@@ -128,8 +131,11 @@ ok   ODUE2 email.txt.tt (fine)
 ok   ODUE2 print.html.tt (fine)
 ok   ODUE2 sms.txt.tt (fine)
 ok   ODUE2 email.html.tt (restricted)
+       known Koha bug 44595: expected "account is restricted at the moment" in the output
 ok   ODUE2 email.txt.tt (restricted)
+       known Koha bug 44595: expected "account is restricted at the moment" in the output
 ok   ODUE2 print.html.tt (restricted)
+       known Koha bug 44595: expected "account is restricted at the moment" in the output
 ok   ODUE2 sms.txt.tt (restricted)
 ok   ODUE2 email.html.tt (many)
 ok   ODUE2 email.txt.tt (many)
@@ -144,8 +150,11 @@ ok   ODUE3 email.txt.tt (fine)
 ok   ODUE3 print.html.tt (fine)
 ok   ODUE3 sms.txt.tt (fine)
 ok   ODUE3 email.html.tt (restricted)
+       known Koha bug 44595: expected "account is restricted at the moment" in the output
 ok   ODUE3 email.txt.tt (restricted)
+       known Koha bug 44595: expected "account is restricted at the moment" in the output
 ok   ODUE3 print.html.tt (restricted)
+       known Koha bug 44595: expected "account is restricted at the moment" in the output
 ok   ODUE3 sms.txt.tt (restricted)
 ok   ODUE3 email.html.tt (many)
 ok   ODUE3 email.txt.tt (many)
@@ -171,7 +180,7 @@ ok   WELCOME email.html.tt (card_as_user_name)
 ok   WELCOME email.txt.tt (card_as_user_name)
 ok   WELCOME print.html.tt (card_as_user_name)
 
-Koha 26.05.02.002: 159 of 159 passed
+Koha 26.11.00.000: 159 of 159 passed, 9 of them without a line a reported Koha bug leaves out
 
 == Previews checked against Koha's output (tools/preview.mjs --check)
 ok   AUTO_RENEWALS
@@ -207,11 +216,11 @@ ok   with the library’s name, colour and footer
 ok   no tag and no separator reached the message
 ok   the subject is ours, with Koha’s library name
 ok   it was queued, not sent
-     made and deleted: patron 44525, items 120712,120713, loans 65085,65086; {"borrower_message_preferences":1,"message_queue":1,"action_logs":5,"statistics":2,"items":2,"issues":2,"borrowers":1,"borrower_message_transport_preferences":1}
+     made and deleted: patron 63165, items 204527,204528, loans 87749,87750; {"issues":2,"statistics":2,"borrower_message_transport_preferences":1,"items":2,"borrower_message_preferences":1,"action_logs":6,"borrowers":1,"message_queue":1}
 ok   restore
-ok   every one of the 299 tables is as it was
-     counters that moved on (no data): borrower_message_preferences 43868 -> 43869, issues 65085 -> 65087, borrowers 44525 -> 44526, items 120712 -> 120714, message_queue 34099 -> 34100, letter 34397 -> 34399, action_logs 261277 -> 261282
+ok   every one of the 308 tables is as it was
+     counters that moved on (no data): action_logs 413297 -> 413303, message_queue 47234 -> 47235, issues 87749 -> 87751, letter 47687 -> 47689, borrowers 63165 -> 63166, borrower_message_preferences 61424 -> 61425, items 204527 -> 204529
 
-[tested] TESTED.md: Koha 26.05.02.002, 159 checks
+[tested] TESTED.md: Koha 26.11.00.000, 159 checks
 
 RESULT: all passed
