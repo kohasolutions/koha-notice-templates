@@ -1,6 +1,6 @@
 {
  "$schema": "./variables.schema.json",
- "koha": "26.05.02.002",
+ "koha": "26.11.00.000",
  "excluded": {
   "borrower.password": "secret",
   "borrower.secret": "secret",
