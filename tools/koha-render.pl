@@ -65,6 +65,7 @@ my %attr = map { $_->[1] => $_->[0] }
 # The notices and the overdue triggers, as a fingerprint: compared again after the last rollback.
 my $before = fingerprint();
 
+my $staff;    # the sample staff account, made anew for each notice
 my ( @results, @committed );
 for my $n ( @{ $input->{notices} } ) {
     my %r = ( code => $n->{code}, transport => $n->{transport}, ok => 0 );
@@ -105,6 +106,12 @@ utf8::decode($out);
 print $out;
 
 # ── sample data ──────────────────────────────────────────────────────────────────────────────────────────────────
+sub staff_at_desk {
+    C4::Context->set_userenv(
+        $staff->borrowernumber, 'knt-sample-staff', 'KNT-STAFF', 'Koha', 'Staff', 'KNTLIB', 'Riverside Library', 1
+    );
+}
+
 sub setup_sample {
     my $library = Koha::Library->new(
         {
@@ -116,11 +123,24 @@ sub setup_sample {
             branchcity    => 'Riverside',
         }
     )->store;
-    C4::Context->set_userenv( 0, 'koha', '', 'Koha', 'Staff', 'KNTLIB', 'Riverside Library', 1 );
 
     # The circulation rules of the sample library allow loans of every item type (no rule = Koha's defaults).
     my $category = Koha::Patron::Categories->search( { category_type => 'A' }, { order_by => 'categorycode' } )->next
         or die "Koha has no adult patron category\n";
+
+    # The person at the desk is a real account: since Koha 26.11 every check-in is recorded with its staff user
+    # (checkins.user_id, a foreign key to borrowers), so the made-up user number 0 is refused.
+    $staff = Koha::Patron->new(
+        {
+            cardnumber   => 'KNT-STAFF',
+            userid       => 'knt-sample-staff',
+            firstname    => 'Koha',
+            surname      => 'Staff',
+            branchcode   => 'KNTLIB',
+            categorycode => $category->categorycode,
+        }
+    )->store;
+    staff_at_desk();
     my $patron = Koha::Patron->new(
         {
             cardnumber     => 'KNT-0001',
@@ -274,7 +294,7 @@ sub run_cron {
     local $SIG{__WARN__} = sub { warn @_ unless $_[0] =~ /^Subroutine \w+ redefined/ };
     do $file;
     die "$name: $@" if $@;
-    C4::Context->set_userenv( 0, 'koha', '', 'Koha', 'Staff', 'KNTLIB', 'Riverside Library', 1 );
+    staff_at_desk();
     C4::Context->interface('intranet');
 }
 

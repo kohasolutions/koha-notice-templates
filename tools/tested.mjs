@@ -30,6 +30,10 @@ export function testedMarkdown(data, notices) {
     const runs = data.results.filter((r) => r.code === n.code).length
     return `| \`${n.code}\` | ${n.files.map((f) => FORMAT[f]).join(', ')} | ${cases.map((c) => c.replace(/_/g, ' ')).join(', ') || '—'} | ${runs} of ${runs} |`
   })
+  const faults = [...new Set(data.results.map((r) => r.koha_bug).filter(Boolean))].map((bug) => {
+    const hit = data.results.filter((r) => r.koha_bug === bug)
+    return `- **Koha bug [${bug}](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=${bug}):** in ${hit.length} checks (${[...new Set(hit.map((r) => r.code))].join(', ')}, ${[...new Set(hit.map((r) => r.case))].join(', ')}) this Koha leaves out a line it printed before. The rest of the message was checked.\n`
+  }).join('')
   return `# Tested
 
 Written by \`tools/tested.mjs\` from a run of \`tools/render.mjs\`; never edited by hand.
@@ -37,7 +41,7 @@ Written by \`tools/tested.mjs\` from a run of \`tools/render.mjs\`; never edited
 - **Koha:** ${data.koha}
 - **Date:** ${data.at.slice(0, 10)}
 - **Result:** ${data.results.length} of ${data.results.length} checks passed
-
+${faults}
 Each check saves the template as the notice in a running Koha, makes the real event happen with Koha's own code, reads
 the message Koha made and rolls everything back.
 

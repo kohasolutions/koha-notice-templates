@@ -62,7 +62,22 @@ export function casesOf(notice) {
     subject_starts: c.subject_starts,
     counts: c.counts ?? {},
     items: c.items ?? notice.items,
+    koha_fault: c.koha_fault,
   }))
+}
+
+/** Does this Koha have the fault? { bug, from: "26.11" }: the first release with it; a fixed_in ends it. */
+export function hasFault(fault, koha) {
+  if (!fault || !koha) return false
+  const num = (v) => v.split('.').slice(0, 3).reduce((n, x) => n * 100 + Number(x), 0) * (v.split('.').length < 3 ? 100 : 1)
+  return num(koha) >= num(fault.from) && !(fault.fixed_in && num(koha) >= num(fault.fixed_in))
+}
+
+/** Splits the problems of one check: those a reported Koha fault explains (its `missing` texts), and the rest. */
+export function splitKnown(problems, fault, koha) {
+  if (!hasFault(fault, koha)) return { problems, known: [] }
+  const known = problems.filter((p) => fault.missing.some((m) => p === `expected "${m}" in the output`))
+  return { problems: problems.filter((p) => !known.includes(p)), known }
 }
 
 /** "{DUE}" is the due date Koha printed; "a|b" passes when either is there (the HTML and the text form). */
@@ -169,7 +184,7 @@ async function main() {
     const job = jobs[i]
     const notice = job.notice
     const base = job.file.replace(/\.tt$/, '').replace(/\.(\w+)$/, notice.plain ? '.$1' : `.${notice.case}.$1`)
-    const problems = r.ok ? checkOutput(notice, job.file, r) : [`Koha: ${r.error}`]
+    const { problems, known } = splitKnown(r.ok ? checkOutput(notice, job.file, r) : [`Koha: ${r.error}`], notice.koha_fault, res.koha)
     const outDir = join(ROOT, 'out', job.code)
     mkdirSync(outDir, { recursive: true })
     if (r.ok) {
@@ -178,11 +193,12 @@ async function main() {
     }
     const ok = problems.length === 0
     if (!ok) failed++
-    console.log(`${ok ? 'ok  ' : 'FAIL'} ${job.code} ${job.file}${notice.case ? ` (${notice.case})` : ''}${ok ? '' : '\n       ' + problems.join('\n       ')}`)
-    summary.push({ code: job.code, file: job.file, case: notice.case, ok, problems, sample: r.sample ?? null })
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${job.code} ${job.file}${notice.case ? ` (${notice.case})` : ''}${ok ? '' : '\n       ' + problems.join('\n       ')}${known.length ? `\n       known Koha bug ${notice.koha_fault.bug}: ${known.join('; ')}` : ''}`)
+    summary.push({ code: job.code, file: job.file, case: notice.case, ok, problems, ...(known.length ? { koha_bug: notice.koha_fault.bug } : {}), sample: r.sample ?? null })
   })
   writeFileSync(join(ROOT, 'out', 'results.json'), JSON.stringify({ koha: res.koha, at: new Date().toISOString(), results: summary }, null, 2) + '\n')
-  console.log(`\nKoha ${res.koha}: ${summary.length - failed} of ${summary.length} passed`)
+  const faulty = summary.filter((r) => r.koha_bug).length
+  console.log(`\nKoha ${res.koha}: ${summary.length - failed} of ${summary.length} passed${faulty ? `, ${faulty} of them without a line a reported Koha bug leaves out` : ''}`)
   process.exit(failed ? 1 : 0)
 }
 

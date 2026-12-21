@@ -53,6 +53,13 @@
     {
       "name": "restricted",
       "scenario": "overdue1:restricted",
+      "koha_fault": {
+        "bug": 44595,
+        "from": "26.11",
+        "missing": [
+          "account is restricted at the moment"
+        ]
+      },
       "expect": [
         "account is restricted at the moment"
       ],
