@@ -5,9 +5,9 @@ a real Koha checkout, check-in or slip print before it is published.
 
 [![Checks](https://github.com/kohasolutions/koha-notice-templates/actions/workflows/ci.yml/badge.svg)](https://github.com/kohasolutions/koha-notice-templates/actions/workflows/ci.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-[![Tested on Koha 26.05](https://img.shields.io/badge/tested%20on-Koha%2026.05-2e7d32)](TESTED.md)
+[![Tested on Koha 26.11](https://img.shields.io/badge/tested%20on-Koha%2026.11-2e7d32)](TESTED.md)
 
-18 notices, each in every format Koha sends it in, **159 of 159 checks passed on Koha 26.05.02** ([TESTED.md](TESTED.md);
+18 notices, each in every format Koha sends it in, **159 of 159 checks passed on Koha 26.11.00** ([TESTED.md](TESTED.md);
 the full run log is attached to each [release](https://github.com/kohasolutions/koha-notice-templates/releases)).
 
 <p>
@@ -99,7 +99,7 @@ message, restores, and compares every table of the database with how it was.
 `node tools/lint.mjs` checks the layout and the Template Toolkit syntax in CI.
 `bash tools/test-live.sh` runs all of it and writes `test-run.txt`, the log attached to each release.
 
-These notices were checked on Koha 26.05.02 only. Nothing here was run on another release: on an older Koha, try
+These notices were checked on Koha 26.11.00 (version 1.0.0 on 26.05.02). Nothing here was run on another release: on an older Koha, try
 one notice on a test patron before relying on it.
 
 Mail apps: the emails Koha produced were opened in Gmail and looked right. They have not yet been checked in

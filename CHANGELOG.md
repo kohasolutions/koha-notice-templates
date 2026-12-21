@@ -3,6 +3,18 @@
 Versions follow [semantic versioning](https://semver.org/). A change to a notice's "Your library" block (the lines
 a library edits) is a major version: it can break a copy a library has already customised.
 
+## 1.0.1 (2026-12-21)
+
+Tested on Koha 26.11.00: 159 of 159 checks passed. The notices themselves have not changed.
+
+- **Known fault in Koha 26.11:** an overdue notice that also restricts the patron leaves out the line "Your library
+  account is restricted", because Koha now writes the notice before it adds the restriction
+  ([bug 44595](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44595)). 9 of the 159 checks accept this on
+  26.11 and later only; TESTED.md names them.
+- Overdue triggers: Koha 26.11 has them at *Administration → Circulation triggers*. The README and the notices' notes
+  name both places, and the tests set them as circulation rules.
+- The check-in test uses a real staff account, because Koha 26.11 records who made each check-in.
+
 ## 1.0.0 (2026-11-25)
 
 First release: 18 notices, 159 of 159 checks passed on Koha 26.05.02. The emails were checked in Gmail; Outlook is
