@@ -27,6 +27,7 @@ use Koha::Database;
 use Koha::DateUtils qw(dt_from_string output_pref);
 use C4::Overdues;
 use Koha::Checkouts;
+use Koha::CirculationRules;
 use Koha::Patrons;
 use Koha::Items;
 use Koha::Libraries;
@@ -96,7 +97,7 @@ my @leaked = grep { $_ } (
     Koha::Patrons->search( { cardnumber => { -like => 'KNT-%' } } )->count ? 'patrons KNT-*' : undef,
     Koha::Items->search( { barcode => { -like => 'KNT-ITEM-%' } } )->count ? 'items KNT-ITEM-*' : undef,
     @committed                 ? "a committed transaction (@committed)"                        : undef,
-    fingerprint() ne $before   ? 'a change in letter, overduerules, message_queue, accountlines or borrower_password_recovery' : undef,
+    fingerprint() ne $before   ? 'a change in letter, the overdue triggers, circulation_rules, message_queue, accountlines or borrower_password_recovery' : undef,
 );
 
 my $out = encode_json( { koha => Koha::version(), results => \@results, leaked => \@leaked } );
@@ -241,11 +242,15 @@ sub run_scenario {
     die "unknown scenario '$sc'\n";
 }
 
+# Overdue triggers have their own tables up to Koha 26.05; from 26.11 they are circulation rules (bug 10190).
+sub old_triggers { return scalar $dbh->selectrow_array(q{SHOW TABLES LIKE 'overduerules'}) }
+
 sub fingerprint {
     return join '|', map { $_ // '' } $dbh->selectrow_array(
         q{SELECT (SELECT CONCAT(COUNT(*), '/', SUM(CRC32(CONCAT_WS('~', code, title, content, is_html)))) FROM letter),
-                 (SELECT CONCAT(COUNT(*), '/', MAX(overduerules_id)) FROM overduerules),
-                 (SELECT COUNT(*) FROM overduerules_transport_types),
+                 (SELECT CONCAT(COUNT(*), '/', MAX(id)) FROM circulation_rules),
+}
+            . ( old_triggers() ? q{(SELECT CONCAT(COUNT(*), '/', MAX(overduerules_id)) FROM overduerules), (SELECT COUNT(*) FROM overduerules_transport_types),} : '' ) . q{
                  (SELECT COUNT(*) FROM message_queue), (SELECT COUNT(*) FROM accountlines),
                  (SELECT COUNT(*) FROM borrower_password_recovery)}
     );
@@ -306,15 +311,33 @@ sub run_overdue {
     AddIssue( $patron, $items[2]->barcode, $many ? $due : dt_from_string->add( days => 10 ) );
 
     $patron->category->overduenoticerequired(1)->store;
-    $dbh->do(
-        q{INSERT INTO overduerules (branchcode, categorycode, delay1, letter1, delay2, letter2, delay3, letter3,
-            debarred1, debarred2, debarred3) VALUES ('KNTLIB', ?, 7, 'ODUE', 14, 'ODUE2', 28, 'ODUE3', ?, ?, ?)},
-        undef, $patron->categorycode, map { ( $extra // '' ) eq 'restricted' && $_ == $stage ? 1 : 0 } 1 .. 3
-    );
-    $dbh->do(
-        q{INSERT INTO overduerules_transport_types (letternumber, message_transport_type, overduerules_id)
-          VALUES (?, ?, ?)}, undef, $stage, $n->{transport}, $dbh->last_insert_id( undef, undef, undef, undef )
-    );
+    my @restrict = map { ( $extra // '' ) eq 'restricted' && $_ == $stage ? 1 : 0 } 1 .. 3;
+    if ( old_triggers() ) {
+        $dbh->do(
+            q{INSERT INTO overduerules (branchcode, categorycode, delay1, letter1, delay2, letter2, delay3, letter3,
+                debarred1, debarred2, debarred3) VALUES ('KNTLIB', ?, 7, 'ODUE', 14, 'ODUE2', 28, 'ODUE3', ?, ?, ?)},
+            undef, $patron->categorycode, @restrict
+        );
+        $dbh->do(
+            q{INSERT INTO overduerules_transport_types (letternumber, message_transport_type, overduerules_id)
+              VALUES (?, ?, ?)}, undef, $stage, $n->{transport}, $dbh->last_insert_id( undef, undef, undef, undef )
+        );
+    } else {
+        my %delay = ( 1 => 7, 2 => 14, 3 => 28 );
+        for my $i ( 1 .. 3 ) {
+            Koha::CirculationRules->set_rules(
+                {
+                    branchcode => 'KNTLIB', categorycode => $patron->categorycode, itemtype => undef,
+                    rules      => {
+                        "overdue_${i}_delay"    => $delay{$i},
+                        "overdue_${i}_notice"   => 'ODUE' . ( $i == 1 ? '' : $i ),
+                        "overdue_${i}_mtt"      => $i == $stage ? $n->{transport} : '',
+                        "overdue_${i}_restrict" => $restrict[ $i - 1 ],
+                    },
+                }
+            );
+        }
+    }
     if ( ( $extra // '' ) eq 'fine' ) {
         my $loan = Koha::Checkouts->find( { itemnumber => $items[0]->itemnumber } );
         C4::Overdues::UpdateFine(

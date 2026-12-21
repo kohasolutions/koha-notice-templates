@@ -56,7 +56,7 @@ CHECKOUT, CHECKIN and HOLDDGST keep Koha's two `----` lines: Koha repeats the pa
 sends one message.
 
 Koha ships only `ODUE`: create `ODUE2` and `ODUE3` as new notices, then choose them (and how each is sent) in
-*Tools → Overdue notice/status triggers*. The fines lines appear only when Koha has charged a fine on a listed item.
+*Administration → Circulation triggers* (before Koha 26.11: *Tools → Overdue notice/status triggers*). The fines lines appear only when Koha has charged a fine on a listed item.
 
 A patron who ticked *Digests only* gets the notice ending in `DGST` instead of its plain version: install both.
 `HOLDDGST` has two `----` lines like CHECKOUT; its greeting and footer come from the last hold added, so the pickup

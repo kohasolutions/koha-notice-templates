@@ -6,7 +6,7 @@
   "subject": "Overdue library items",
   "scenario": "overdue1",
   "digest": false,
-  "about": "The first overdue notice. Sent by overdue_notices.pl when the overdue trigger for the patron's category (Tools → Overdue notice/status triggers) names this code. One message lists every item in that stage. The fines lines appear only when Koha has charged a fine on a listed item, and the restriction line only when the account is restricted.",
+  "about": "The first overdue notice. Sent by overdue_notices.pl when the overdue trigger for the patron's category (Administration → Circulation triggers; before Koha 26.11, Tools → Overdue notice/status triggers) names this code. One message lists every item in that stage. The fines lines appear only when Koha has charged a fine on a listed item, and the restriction line only when the account is restricted.",
   "print_as": "print",
   "expect": [
     "Jane",
